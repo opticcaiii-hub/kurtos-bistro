@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Kurtos Bistro — Instagram Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:linear-gradient(135deg,#0f0c08 0%,#2a1a0a 50%,#0f0c08 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;}
+
+.demo-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:430px;}
+.demo-label{color:rgba(255,255,255,.4);font-size:10px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;}
+.demo-title{color:#fff;font-size:20px;font-weight:700;text-align:center;font-family:'Playfair Display',serif;}
+.demo-title span{color:#c8942a;}
+
+.phone{width:100%;max-width:390px;height:740px;border-radius:46px;border:8px solid #1a1a1a;background:#1a1a1a;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06);}
+.notch{height:28px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nb{width:90px;height:5px;background:#2a2a2a;border-radius:3px;}
+
+.ig-hd{background:#fff;border-bottom:1px solid #efefef;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.ig-av-ring{width:40px;height:40px;border-radius:50%;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);padding:2.5px;flex-shrink:0;}
+.ig-av-in{width:100%;height:100%;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.ig-av-wrap{position:relative;}
+.online-dot{width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid #fff;position:absolute;bottom:0;right:0;}
+.ig-info{flex:1;}
+.ig-name{font-size:13px;font-weight:700;color:#000;font-family:'Playfair Display',serif;}
+.ig-status{font-size:10px;color:#22c55e;font-weight:600;}
+.ig-acts{display:flex;gap:14px;color:#000;font-size:17px;}
+
+.chat{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:5px;background:#fafafa;}
+.chat::-webkit-scrollbar{width:0;}
+.date-chip{text-align:center;margin:4px 0;}
+.date-chip span{font-size:10px;color:#aaa;background:#eee;padding:3px 10px;border-radius:20px;}
+
+.msg-row{display:flex;align-items:flex-end;gap:6px;}
+.msg-row.bot{justify-content:flex-start;}
+.msg-row.usr{justify-content:flex-end;}
+.bot-av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#c8942a,#8b5e1a);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-bottom:2px;}
+
+.bubble{max-width:260px;padding:9px 13px;font-size:12.5px;line-height:1.55;}
+.bubble.bot{background:#fff;border-radius:18px 18px 18px 4px;color:#111;box-shadow:0 1px 5px rgba(0,0,0,.09);}
+.bubble.usr{background:linear-gradient(135deg,#c8942a,#8b5e1a);border-radius:18px 18px 4px 18px;color:#fff;}
+.msg-time{font-size:9px;color:#ccc;margin-top:2px;padding:0 4px;}
+.msg-time.usr{text-align:right;}
+
+.typing-dots{display:flex;gap:4px;padding:3px 2px;}
+.dot{width:6px;height:6px;border-radius:50%;background:#ccc;animation:bounce 1.2s infinite;}
+.dot:nth-child(2){animation-delay:.2s;}.dot:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+.qr-wrap{display:flex;flex-wrap:wrap;gap:5px;max-width:270px;margin-top:5px;}
+.qr-btn{font-size:11px;padding:5px 11px;border-radius:20px;border:1.5px solid #c8942a;color:#c8942a;background:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;transition:all .2s;white-space:nowrap;}
+.qr-btn:hover,.qr-btn:active{background:#c8942a;color:#fff;}
+
+.menu-card{background:#fff;border-radius:16px;max-width:272px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.1);margin-top:4px;}
+.menu-card-hd{background:linear-gradient(135deg,#3d2215,#c8942a);padding:10px 14px;color:#fff;}
+.menu-card-hd-sub{font-size:10px;opacity:.75;letter-spacing:.06em;text-transform:uppercase;}
+.menu-card-hd-title{font-size:15px;font-weight:700;font-family:'Playfair Display',serif;margin-top:2px;}
+.menu-card-body{padding:8px 12px;}
+.menu-cat-lbl{font-size:9.5px;font-weight:800;color:#c8942a;text-transform:uppercase;letter-spacing:.08em;padding:6px 0 3px;}
+.menu-item-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:.5px solid #f5f5f5;gap:6px;}
+.menu-item-row:last-child{border-bottom:none;}
+.menu-item-name{font-size:11px;color:#222;font-weight:500;flex:1;line-height:1.3;}
+.menu-item-price{font-size:10.5px;color:#c8942a;font-weight:700;white-space:nowrap;margin-right:4px;}
+
+.qty-ctrl{display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.qty-btn{width:20px;height:20px;border-radius:50%;border:1.5px solid #c8942a;background:#fff;color:#c8942a;font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;font-weight:700;transition:all .15s;padding:0;}
+.qty-btn:hover{background:#c8942a;color:#fff;}
+.qty-num{font-size:11px;font-weight:700;color:#111;min-width:16px;text-align:center;}
+.add-btn{font-size:10px;padding:3px 9px;border-radius:10px;border:1.5px solid #3d2215;background:#3d2215;color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;white-space:nowrap;flex-shrink:0;transition:all .2s;}
+.add-btn:hover{background:#c8942a;border-color:#c8942a;}
+
+.loc-card{background:#fff;border-radius:16px;max-width:272px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.1);margin-top:4px;}
+.loc-map-banner{height:80px;background:linear-gradient(135deg,#3d2215,#8b5e1a);display:flex;align-items:center;justify-content:center;font-size:32px;color:#f5d78e;}
+.loc-body{padding:10px 13px;}
+.loc-row{display:flex;gap:8px;padding:6px 0;border-bottom:.5px solid #f5f5f5;}
+.loc-row:last-child{border-bottom:none;}
+.loc-pin{font-size:15px;flex-shrink:0;margin-top:1px;}
+.loc-name{font-size:11px;font-weight:700;color:#111;}
+.loc-addr{font-size:10px;color:#888;margin-top:1px;line-height:1.4;}
+.loc-open{font-size:10px;font-weight:600;margin-top:2px;}
+.open-yes{color:#22c55e;}.open-no{color:#ef4444;}
+
+.hours-card{background:#fff;border-radius:16px;max-width:272px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.1);margin-top:4px;}
+.hours-hd{background:linear-gradient(135deg,#8b5e1a,#c8942a);padding:10px 14px;color:#fff;}
+.hours-body{padding:8px 13px;}
+.hours-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:.5px solid #f5f5f5;font-size:11px;}
+.hours-row:last-child{border-bottom:none;}
+.hours-day{color:#555;font-weight:500;}
+.hours-time{color:#8b5e1a;font-weight:700;}
+.today-chip{font-size:9px;background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:8px;font-weight:700;margin-left:4px;}
+
+.res-card{background:#fff;border-radius:16px;max-width:272px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.1);margin-top:4px;}
+.res-hd{background:linear-gradient(135deg,#3d2215,#c8942a);padding:10px 14px;color:#fff;}
+.res-body{padding:10px 13px;}
+.res-row{display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:.5px solid #f5f5f5;}
+.res-row:last-of-type{border-bottom:none;}
+.res-lbl{color:#999;}
+.res-val{color:#111;font-weight:600;text-align:right;}
+.confirm-btn{width:100%;background:linear-gradient(135deg,#3d2215,#c8942a);color:#fff;border:none;border-radius:10px;padding:9px;font-size:12px;font-weight:700;cursor:pointer;margin-top:9px;font-family:'DM Sans',sans-serif;letter-spacing:.03em;}
+
+.cart-card{background:#fff;border-radius:16px;max-width:272px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.1);margin-top:4px;}
+.cart-hd{background:linear-gradient(135deg,#c8942a,#3d2215);padding:10px 14px;color:#fff;}
+.cart-body{padding:10px 13px;}
+.cart-item-row{display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:.5px solid #f5f5f5;}
+.cart-item-row:last-of-type{border-bottom:none;}
+.cart-total-row{display:flex;justify-content:space-between;font-size:12px;font-weight:700;padding-top:7px;margin-top:4px;border-top:1.5px solid #eee;}
+.checkout-btn{width:100%;background:linear-gradient(135deg,#3d2215,#c8942a);color:#fff;border:none;border-radius:10px;padding:9px;font-size:12px;font-weight:700;cursor:pointer;margin-top:9px;font-family:'DM Sans',sans-serif;}
+
+.slot-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;max-width:272px;margin-top:4px;}
+.slot-btn{font-size:11px;padding:7px;border-radius:10px;border:1.5px solid #c8942a;color:#8b5e1a;background:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:center;font-weight:600;transition:all .2s;}
+.slot-btn:hover{background:#c8942a;color:#fff;}
+.guest-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-width:272px;margin-top:4px;}
+.guest-btn{font-size:11px;padding:7px 4px;border-radius:10px;border:1.5px solid #3d2215;color:#3d2215;background:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:center;font-weight:600;transition:all .2s;}
+.guest-btn:hover{background:#3d2215;color:#fff;}
+
+.complaint-card{background:#fff;border-radius:16px;max-width:272px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.1);margin-top:4px;}
+.complaint-hd{background:linear-gradient(135deg,#7f1d1d,#dc2626);padding:10px 14px;color:#fff;}
+.complaint-body{padding:10px 13px;font-size:11px;color:#555;line-height:1.65;}
+.complaint-body b{color:#111;}
+.review-card{background:#fff;border-radius:16px;max-width:272px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.1);margin-top:4px;}
+.review-hd{background:linear-gradient(135deg,#064e3b,#059669);padding:10px 14px;color:#fff;}
+.review-body{padding:10px 13px;font-size:11px;color:#555;line-height:1.65;}
+.review-body b{color:#111;}
+.stars{font-size:18px;letter-spacing:2px;margin:4px 0;}
+
+.star-grid{display:flex;gap:6px;max-width:272px;margin-top:4px;flex-wrap:wrap;}
+.star-btn{font-size:13px;padding:6px 12px;border-radius:12px;border:1.5px solid #c8942a;color:#8b5e1a;background:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:700;transition:all .2s;}
+.star-btn:hover{background:#c8942a;color:#fff;}
+
+.ig-input-bar{background:#fff;border-top:1px solid #efefef;padding:8px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.ig-input{flex:1;background:#f5f5f5;border:none;border-radius:22px;padding:8px 14px;font-size:12px;outline:none;font-family:'DM Sans',sans-serif;color:#111;}
+.ig-input::placeholder{color:#bbb;}
+.ig-send{background:linear-gradient(135deg,#c8942a,#8b5e1a);border:none;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:#fff;font-size:14px;}
+
+.powered{color:rgba(255,255,255,.25);font-size:10px;text-align:center;margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="demo-wrap">
+  <div class="demo-label">Instagram DM · Live Demo</div>
+  <div class="demo-title">☕ <span>Kurtos Bistro</span> Bot</div>
+
+  <div class="phone">
+    <div class="notch"><div class="nb"></div></div>
+    <div class="ig-hd">
+      <span style="font-size:19px;color:#000;cursor:pointer;">‹</span>
+      <div class="ig-av-wrap">
+        <div class="ig-av-ring"><div class="ig-av-in">☕</div></div>
+        <div class="online-dot"></div>
+      </div>
+      <div class="ig-info">
+        <div class="ig-name">Kurtos Bistro</div>
+        <div class="ig-status">● Active now</div>
+      </div>
+      <div class="ig-acts"><span>📞</span><span>ℹ️</span></div>
+    </div>
+
+    <div class="chat" id="chat"></div>
+
+    <div class="ig-input-bar">
+      <span style="font-size:18px;color:#bbb;cursor:pointer;">📷</span>
+      <input class="ig-input" id="inp" placeholder="Message..." onkeydown="if(event.key==='Enter')send()">
+      <span style="font-size:18px;color:#bbb;cursor:pointer;">🎤</span>
+      <button class="ig-send" onclick="send()">➤</button>
+    </div>
+  </div>
+  <div class="powered">Demo · kurtosbistro.com · @kurtosbistro</div>
+</div>
+
+<script>
+// ── RESTAURANT INFO ──
+const REST = {
+  name:"Kurtos Bistro",
+  tagline:"Cafe · Grill · Patisserie — A taste of Hungary in Hyderabad",
+  handle:"@kurtosbistro",
+  phone:"+92 331 3819664",
+  phone2:"+92 331 5878677",
+  address:"Plot No. C-1, Main Auto Bahn Road, Hyderabad, Sindh",
+  address2:"Shop No. 12, Unique Mall, Auto Bahn Road, Hyderabad",
+  instagram:"@kurtosbistro",
+  facebook:"KurtosBistro",
+  website:"kurtosbistro.com",
+  openHour:13, openMin:0, closeHour:0, closeMin:30,
+  delivery:true,
+  deliveryTime:"45–60 minutes",
+  seating:"Indoor & Outdoor available",
+};
+
+const HOURS_LIST = [
+  {day:"Monday",    t:"1:00 PM – 12:30 AM"},
+  {day:"Tuesday",   t:"1:00 PM – 12:30 AM"},
+  {day:"Wednesday", t:"1:00 PM – 12:30 AM"},
+  {day:"Thursday",  t:"1:00 PM – 12:30 AM"},
+  {day:"Friday",    t:"1:00 PM – 12:30 AM"},
+  {day:"Saturday",  t:"1:00 PM – 12:30 AM"},
+  {day:"Sunday",    t:"1:00 PM – 12:30 AM"},
+];
+
+const TIME_SLOTS = ["1:00 PM","2:00 PM","3:00 PM","4:00 PM","6:00 PM","7:00 PM","8:00 PM","9:00 PM","10:00 PM","11:00 PM"];
+const GUEST_OPTS = ["1","2","3","4","5","6","7","8+"];
+
+// ── REAL MENU ──
+const MENU = {
+  "🥣 Soups": [
+    {n:"Cream of Mushroom Soup",   p:550},
+    {n:"Chicken Corn Soup",        p:499},
+    {n:"Minestrone Soup",          p:520},
+    {n:"French Onion Soup",        p:549},
+  ],
+  "🌮 Starters & Mexican": [
+    {n:"Mexican Street Tacos (3 pcs)",  p:799},
+    {n:"Roasted Quesadilla",            p:849},
+    {n:"Nachos with Cheese Dip",        p:699},
+    {n:"Chicken Wings (6 pcs)",         p:899},
+    {n:"Garlic Bread with Cheese",      p:399},
+    {n:"Loaded Fries",                  p:599},
+    {n:"Peri Peri Fries",               p:549},
+  ],
+  "🍔 Burgers": [
+    {n:"Mushroom Beef Burger",           p:1099},
+    {n:"Classic Beef Burger",            p:899},
+    {n:"Grilled Chicken Burger",         p:999},
+    {n:"Crispy Chicken Burger",          p:949},
+    {n:"BBQ Smash Burger",               p:1199},
+    {n:"Veggie Burger",                  p:749},
+  ],
+  "🍝 Pasta": [
+    {n:"Penne Parmesan",                 p:999},
+    {n:"Chicken Alfredo",                p:1049},
+    {n:"Mac & Cheese",                   p:899},
+    {n:"Lasagne",                        p:1099},
+    {n:"Penne Arrabbiata",               p:899},
+    {n:"Creamy Mushroom Pasta",          p:999},
+  ],
+  "🥩 Grills & Mains": [
+    {n:"Tarragon Chicken",               p:1299},
+    {n:"Moroccan Chicken",               p:1349},
+    {n:"Medium Rare Steak",              p:1799},
+    {n:"Grilled Chicken Platter",        p:1249},
+    {n:"BBQ Ribs (Half Rack)",           p:1599},
+    {n:"Fish & Chips",                   p:1099},
+  ],
+  "🥐 Kurto (Signature)": [
+    {n:"Original Kurto (Plain)",         p:449},
+    {n:"Nutella Kurto",                  p:549},
+    {n:"Cinnamon & Sugar Kurto",         p:499},
+    {n:"Peri Peri Grilled Kurto",        p:549},
+    {n:"Corn Retreat Kurto",             p:529},
+  ],
+  "🎂 Desserts & Patisserie": [
+    {n:"Lotus Fudge Cake",               p:699},
+    {n:"Chocolate Lava Cake",            p:649},
+    {n:"Cheesecake (Slice)",             p:599},
+    {n:"Tiramisu",                       p:649},
+    {n:"Gulab Jamun with Ice Cream",     p:499},
+    {n:"Waffles with Nutella",           p:599},
+  ],
+  "☕ Hot Drinks": [
+    {n:"Espresso",                       p:299},
+    {n:"Cappuccino",                     p:449},
+    {n:"Caffe Latte",                    p:449},
+    {n:"Flat White",                     p:449},
+    {n:"Hot Chocolate",                  p:499},
+    {n:"Karak Chai",                     p:249},
+    {n:"Green Tea",                      p:299},
+  ],
+  "🧊 Cold Drinks & Shakes": [
+    {n:"Caramel Coffee Shake",           p:699},
+    {n:"Vanilla Milkshake",              p:649},
+    {n:"Chocolate Milkshake",            p:649},
+    {n:"Strawberry Shake",               p:649},
+    {n:"Raspberry Freeze",               p:599},
+    {n:"Watermelon Freeze",              p:599},
+    {n:"Iced Americano",                 p:449},
+    {n:"Cold Brew",                      p:499},
+    {n:"Lemonade (Fresh)",               p:399},
+  ],
+};
+
+// ── STATE ──
+let cart = {};
+let qtyTracker = {};
+let resState  = {step:null,date:'',time:'',guests:'',name:'',phone:'',occasion:'',specialReq:''};
+let orderState = {step:null,name:'',phone:'',address:'',area:'',landmark:'',payment:'',type:''};
+let complaintState = {step:null,type:'',name:'',phone:'',orderDate:'',orderDetails:''};
+let reviewState = {step:null,rating:'',name:'',visitDate:'',reviewText:''};
+let resIdCtr = 100, ordIdCtr = 200;
+
+// ── HELPERS ──
+function nt(){
+  const d=new Date();
+  const h=d.getHours().toString().padStart(2,'0');
+  const m=d.getMinutes().toString().padStart(2,'0');
+  return h+':'+m;
+}
+function todayDay(){return new Date().toLocaleDateString('en-GB',{weekday:'long'});}
+function todayFull(){return new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short'});}
+function sc(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function cartTotal(){return Object.entries(cart).reduce((s,[n,q])=>{const it=findItem(n);return s+(it?it.p*q:0);},0);}
+function cartCount(){return Object.values(cart).reduce((s,q)=>s+q,0);}
+function findItem(n){return Object.values(MENU).flat().find(i=>i.n===n);}
+
+function isOpenNow(){
+  const now=new Date();
+  const h=now.getHours(), m=now.getMinutes();
+  const totalNow=h*60+m;
+  const open=REST.openHour*60+REST.openMin;
+  // closes at 00:30 (next day) so close = 24*60 + 30 = 1470
+  const close=REST.closeHour===0?(24*60+REST.closeMin):(REST.closeHour*60+REST.closeMin);
+  // after midnight treat as next day
+  if(h<6) return (totalNow+24*60)<=close; // past midnight but before 6am
+  return totalNow>=open;
+}
+function openStatus(){
+  return isOpenNow()
+    ? '<span class="loc-open open-yes">🟢 Open Now · 1:00 PM – 12:30 AM</span>'
+    : '<span class="loc-open open-no">🔴 Currently Closed · Opens at 1:00 PM</span>';
+}
+
+function isValidPhone(p){return /^[\d\s\+\-\(\)]{7,15}$/.test(p.trim());}
+function isValidName(n){return n.trim().length>=2 && /[a-zA-Z]/.test(n);}
+
+// ── KEYWORD DETECTION — 500+ patterns ──
+function detect(t){
+
+  // CART — checked FIRST before anything else
+  if(/(^|\b)(view cart|show cart|see cart|check cart|my cart|open cart|cart open|cart dekhna|mera cart|meri cart|apna cart|dikhao cart|cart total|view my order|check my order|show order|order list|cart items|my items in cart|what.*in.*cart|items in cart|added items|cart subtotal|order amount|bill so far|total so far|mera order|apna order|order dekhna)(\b|$)/.test(t))return'cart';
+  if(/^(cart|basket|bag|subtotal|my order|my items|order total|current order)$/.test(t))return'cart';
+
+  // GREET
+  if(/^(hi|hello|hey|heyy|heyyy|hiii|hiiii|hi there|hello there|hey there|good morning|good evening|good afternoon|good night|salam|salaam|assalam|assalamu alaikum|walaikum|aoa|woa|greet|start|begin|welcome|yo|sup|hola|bonjour|namaste|adaab|adab|kia haal|kya haal|kese ho|kaise ho|kasy ho|how are you|how r u|howdy|whats up|what.s up|wsup|wsp|ola|marhaba|ahlan|namaskar)/.test(t))return'greet';
+
+  // CHECKOUT / ORDER PLACEMENT
+  if(/(checkout|place.*order|confirm.*order|finalize|done adding|submit.*order|ready to order|want to order|place my order|place order|order karna|order place|confirm order|order confirm|mujhe order karna|mujhe order dena|i want to order|i.d like to order|i want to place|ready to checkout|proceed to checkout|proceed.*order|complete.*order|finish.*order)/.test(t))return'checkout';
+
+  // CLEAR CART
+  if(/(clear cart|empty cart|remove.*cart|delete.*cart|reset cart|start over.*cart|cart.*clear|cart.*empty|remove all|delete all items|start fresh|cart saaf|cart hatao|cart delete|naya order|fresh order)/.test(t))return'clearcart';
+
+  // MENU — broad catch
+  if(/(menu|food|item|dish|what.*have|what.*serve|show menu|full menu|see menu|all items|list|kha|khana|khanay|khana chahiye|kya milta|kya available|kya hai|what.*eat|what.*order|cuisine|dishes|offerings|food list|price list|rate list|rates|prices|costs|how much|kitna|kitne|kaafi|meal|meals|snack|snacks|starter|starters|main course|side dish|special|today.s special|chef.*special|recommend|suggestion|suggest|kya acha|best item|best dish|popular|famous|try karna|try karo|must try|must order|top item|top dish|bestseller|best seller)/.test(t))return'menu';
+
+  // CATEGORY — SOUPS
+  if(/(soup|mushroom soup|corn soup|minestrone|french onion|shorba|shorwa|cream soup|vegetable soup|hot soup|clear soup|thick soup|chicken soup|aaj ka soup|soup menu|soup list|what soups|which soup|soups available)/.test(t))return'cat_🥣 Soups';
+
+  // CATEGORY — STARTERS & MEXICAN
+  if(/(taco|tacos|quesadilla|nacho|nachos|mexican|starter|starters|wing|wings|chicken wings|garlic bread|garlic.*bread|fries|loaded fries|peri peri fries|peri.*fries|french fries|chips.*starter|appetizer|appetisers|small bites|finger food|snack.*food|starter menu|starters list|light bites|side order|sides)/.test(t))return'cat_🌮 Starters & Mexican';
+
+  // CATEGORY — BURGERS
+  if(/(burger|burgers|smash burger|smash.*burger|beef burger|chicken burger|veggie burger|mushroom.*burger|bbq.*burger|crispy.*burger|grilled.*burger|classic.*burger|burger menu|burger list|what burgers|which burger|burger kha|burger chahiye|mujhe burger|burger milega|burger available|patty|bun|double patty|single patty|burger price)/.test(t))return'cat_🍔 Burgers';
+
+  // CATEGORY — PASTA
+  if(/(pasta|alfredo|mac.*cheese|mac and cheese|macaroni|lasagne|lasagna|penne|arrabbiata|creamy mushroom pasta|pasta menu|pasta list|what pasta|which pasta|italian food|noodles|spaghetti|fettuccine|tagliatelle|pesto|carbonara|bolognese|pasta chahiye|pasta kha|pasta milega|pasta available|cream pasta|white sauce|red sauce|tomato sauce pasta)/.test(t))return'cat_🍝 Pasta';
+
+  // CATEGORY — GRILLS & MAINS
+  if(/(grill|grills|steak|tarragon|moroccan.*chicken|chicken platter|ribs|fish.*chips|fish and chips|main course|mains|main dish|grilled item|grilled food|bbq|barbeque|barbecue|tandoor|roast|roasted|platter|half rack|full rack|medium rare|well done|steak menu|grill menu|what.*grill|char.*grill|flame.*grill|heavy meal|full meal|protein|meat dish|chicken dish|beef dish|fish dish)/.test(t))return'cat_🥩 Grills & Mains';
+
+  // CATEGORY — KURTO
+  if(/(kurto|chimney|hungarian|signature|chimney cake|corn retreat|peri peri kurto|kurto menu|kurto list|what.*kurto|original kurto|nutella kurto|cinnamon kurto|kurto price|kurto available|kurto chahiye|mujhe kurto|kurto milega|special kurto|kurto kha|kurto food|sweet kurto|savory kurto|savoury kurto|kurtos|kurto cake)/.test(t))return'cat_🥐 Kurto (Signature)';
+
+  // CATEGORY — DESSERTS
+  if(/(dessert|desserts|cake|cheesecake|tiramisu|waffle|waffles|lava.*cake|lotus.*cake|lotus fudge|gulab jamun|patisserie|sweet|sweets|mithai|meetha|meethai|chocolate cake|ice cream|gelato|mousse|pudding|tart|pastry|pastries|bakery|baked|confection|after.*meal|something sweet|sweet.*tooth|dessert menu|dessert list|what.*dessert|which dessert|dessert chahiye|dessert milega)/.test(t))return'cat_🎂 Desserts & Patisserie';
+
+  // CATEGORY — HOT DRINKS
+  if(/(hot drink|hot drinks|cappuccino|caffe latte|caffe|latte|flat white|hot chocolate|espresso|double espresso|chai|karak|karak chai|green tea|doodh pati|doodh.*chai|masala chai|black coffee|hot coffee|americano|hot americano|tea|herbal tea|hot.*beverage|hot.*drink|warm drink|coffee menu|tea menu|drink menu|hot drink menu|what.*coffee|which coffee|coffee chahiye|chai chahiye|coffee milega|chai milega)/.test(t))return'cat_☕ Hot Drinks';
+
+  // CATEGORY — COLD DRINKS
+  if(/(cold drink|cold drinks|shake|shakes|milkshake|milkshakes|vanilla shake|chocolate shake|strawberry shake|caramel shake|freeze|raspberry freeze|watermelon freeze|iced americano|cold brew|lemonade|fresh lemonade|smoothie|smoothies|beverage|beverages|cold beverage|fresh juice|juice|fresh drink|cold.*coffee|frappe|frappuccino|cold menu|drinks menu|what.*shake|which shake|shake chahiye|cold drink chahiye|shake milega|thanda|thandi|cold.*drink|refreshing|summer drink)/.test(t))return'cat_🧊 Cold Drinks & Shakes';
+
+  // LOCATION
+  if(/(location|address|where|find you|how to reach|direction|directions|map|autobahn|auto bahn|hyderabad|situated|situated where|kahan|kahan ho|kahan hain|kahan hai|kahan par|adress|pata|thikana|jagah|kidhar|kidhar ho|kidhar hain|where are you|where.*located|where.*find|how.*get there|how.*come|branch|branches|outlet|outlets|near me|nearest|closest|which area|which city|city|road|street|plot|shop|mall|unique mall|c-1|how.*visit|visit you|come.*restaurant|come.*bistro|your place|your restaurant|restaurant ka address|bistro ka address)/.test(t))return'location';
+
+  // HOURS / TIMING
+  if(/(hour|hours|open|close|closing|timing|timings|when|schedule|days|what time|working hours|available|availability|opening time|closing time|open now|closed now|still open|kab open|kab band|kab khulta|kab khulega|kab bund|kitne baje|kab tak|kitne baje tak|open kab|kab se|kab tak open|today.*open|is.*open|are.*open|operating hours|business hours|lunch time|dinner time|kab aao|kab aana|what.*hours|when.*open|when.*close|open.*today|open.*weekend|weekend.*hours|sunday.*open|friday.*open|holiday.*hours|aaj open|kal open|always open|24 hours|24\/7)/.test(t))return'hours';
+
+  // RESERVATION / TABLE BOOKING
+  if(/(reserv|reservation|book.*table|table.*book|book.*seat|dine.*in|reserve|seating.*book|sit.*book|book.*dine|book.*restaurant|table.*reserve|want.*table|need.*table|i want.*table|can.*book|can.*reserve|kya.*book|kya.*reserve|table chahiye|table book karna|table reserve karna|seat book|seat reserve|booking|pre.*book|advance.*book|book.*advance|table.*tonight|table.*today|table.*tomorrow|table.*weekend|tonight.*table|2 people.*table|table.*2|table.*4|group.*table|large.*table|big.*table|table.*party|table.*family|family.*table|couple.*table|table.*couple|date.*table|romantic.*table|special.*occasion.*table|birthday.*table|anniversary.*table)/.test(t))return'reservation';
+
+  // DELIVERY
+  if(/(deliver|delivery|home.*order|doorstep|send.*food|order.*online|foodpanda|daraz.*food|home.*delivery|deliver.*home|food.*deliver|deliver.*food|ghar.*deliver|ghar.*send|ghar.*mangwana|ghar.*order|online.*order|app.*order|doorstep.*delivery|kya deliver|do.*deliver|deliver.*karte|delivery available|delivery karo|delivery chahiye|delivery milegi|send.*home|bring.*food|food.*bring|food.*come|come.*home|delivery.*service|delivery.*area|deliver.*hyderabad|deliver.*here|deliver.*my area|delivery.*charge|delivery.*fee|delivery.*cost|kitna charge.*delivery|free delivery|delivery free|minimum order|min.*order)/.test(t))return'delivery';
+
+  // DELIVERY TIME
+  if(/(how long|delivery.*time|wait.*time|eta|when.*arrive|how fast|time.*deliver|kitna time|kitna waqt|kitni der|kitna wait|kab milega|kab ayega|kab pohanchega|delivery.*kitna|time.*delivery|how.*fast|quick delivery|fast delivery|express delivery|urgent delivery|asap delivery|jaldi delivery|jaldi chahiye|jaldi milega|delivery.*speed|how soon)/.test(t))return'delivery_time';
+
+  // PAYMENT
+  if(/(pay|payment|cash|card|easypaisa|easy paisa|jazzcash|jazz cash|online pay|how.*pay|accept.*pay|payment.*method|payment.*option|credit card|debit card|visa|mastercard|atm.*card|bank.*transfer|wire.*transfer|neft|online.*transfer|upi|payment.*accept|kya accept|kaise pay|kya pay|pay kaise|payment kaise|pay method|mode.*payment|mode of payment|kaisa payment|cash on delivery|cod|cash.*delivery|digital.*pay|contactless|wallet|digital wallet|kaun sa payment|which payment|what payment|kitne pay|payment.*karna|bill pay|pay bill)/.test(t))return'payment';
+
+  // HALAL
+  if(/(halal|halaal|certified|zabihah|zabiha|halal certified|is.*halal|food.*halal|meat.*halal|halal.*food|halal.*meat|halal.*chicken|halal.*beef|halal.*restaurant|islamic.*food|muslim.*food|halal status|kya halal|halal hai|halal nahi|zabih|zabiha|zabiha halal|hand slaughtered|machine slaughtered|halal guarantee|100.*halal)/.test(t))return'halal';
+
+  // ALLERGEN
+  if(/(allerg|allergen|gluten|gluten free|spicy|spicy level|vegetarian|veggie|vegan|dairy|dairy free|nut|peanut|peanut free|nut free|egg|egg free|soy|soy free|ingredient|ingredients|contain|contains|lactose|lactose intolerant|intolerance|dietary|diet|diet.*option|special.*diet|keto|low.*carb|diabetic|sugar free|no sugar|less sugar|calorie|calories|nutrition|nutritional|fat|protein|carb|fit.*food|healthy.*option|light.*meal|light.*food|meatless|plant.*based|plant based)/.test(t))return'allergen';
+
+  // WIFI
+  if(/(wifi|wi-fi|wi fi|internet|network|password|wifi password|net|wireless|hotspot|broadband|connectivity|online.*sit|work.*cafe|laptop.*cafe|study.*cafe|co.*work|cowork|working.*space|kya wifi|wifi hai|internet hai|wifi milega|password.*wifi|net password|wifi ka password)/.test(t))return'wifi';
+
+  // PARKING — word boundary on "car" so it never matches "cart"
+  if(/(parking|\bpark\b|\bcar\b|vehicle|\bbike\b|motorcycle|motor bike|parking space|parking area|park.*car|car.*park|where.*park|kahan park|parking available|kya parking|parking hai|parking milega|parking free|free parking|paid parking|valet|valet parking|parking.*fee|parking.*charge|parking lot|parking spot|garage|basement parking|outside parking|street parking|safe parking|secure parking)/.test(t))return'parking';
+
+  // SEATING / AMBIANCE
+  if(/(indoor|outdoor|seating|sit|sitting|ambiance|ambience|environment|atmosphere|inside|outside|open air|open.*air|al fresco|terrace|rooftop|roof.*top|garden.*seat|garden seating|inside seating|outside seating|indoor.*outdoor|dine.*outside|sit.*outside|comfortable|cozy|cosy|romantic|aesthetics|aesthetic|decor|decoration|interior|beautiful.*place|beautiful.*restaurant|nice.*place|nice.*ambiance|vibe|place.*vibe|kya indoor|kya outdoor|inside baithna|outside baithna|kahan baithna|seating arrangement|seating capacity|how many.*sit|capacity|table.*available|tables.*available)/.test(t))return'seating';
+
+  // CATERING / EVENTS
+  if(/(catering|cater|event|party|wedding|corporate|bulk.*order|ceremony|dawat|dawaat|function|mehndi|valima|birthday.*event|anniversary.*event|family.*event|large.*group|big.*group|big.*order|bulk.*food|food.*event|event.*food|corporate.*lunch|corporate.*dinner|office.*lunch|office.*order|group.*order|order.*group|buffet|catering service|event service|kya catering|catering available|event.*plan|party.*plan|plan.*party|dawat.*plan|function.*plan|catering.*menu|catering.*price|catering.*cost|catering.*charge|event.*charge|event.*cost|kya.*event|order.*lots|lots.*food|order.*bulk|event.*booking|book.*event|book.*party)/.test(t))return'catering';
+
+  // OFFERS / DEALS
+  if(/(discount|offer|offers|deal|deals|promo|promotion|voucher|coupon|special|sale|cheap|affordable|budget|combo|meal deal|value meal|happy hour|lunch deal|dinner deal|student.*discount|student.*offer|weekday.*offer|weekend.*offer|seasonal.*offer|festive.*offer|eid.*offer|ramadan.*offer|friday.*deal|friday.*offer|app.*discount|online.*discount|foodpanda.*offer|kya offer|koi offer|koi discount|discount hai|offer hai|deal hai|kya deal|koi deal|cheap.*food|sasta|sasta khana|affordable.*food|budget.*friendly|value for money|vfm|price.*down|low.*price|less.*price|cheap.*rate|cheap.*price|bargain|saving|save.*money|discount.*code|coupon.*code|promo.*code)/.test(t))return'offers';
+
+  // SOCIAL MEDIA
+  if(/(instagram|facebook|social|follow|tiktok|page|account|handle|social.*media|media.*page|ig|fb|insta|kya instagram|kya facebook|follow.*karo|follow.*karna|follow.*us|follow.*you|link|social.*link|online.*presence|find.*online|find.*social|find.*instagram|find.*facebook|search.*insta|search.*instagram|your.*insta|your.*ig|your.*fb|your.*facebook|website|kya website|web.*address|url|link.*website|online.*order.*website|website.*link|kurtosbistro.com)/.test(t))return'social';
+
+  // CONTACT
+  if(/(phone|contact|call|reach|number|whatsapp|helpline|phone.*number|contact.*number|number.*kya|number.*do|call.*karo|call.*karna|kaise contact|kaise reach|get.*touch|in.*touch|reach.*out|message.*us|dm.*us|contact.*us|helpline.*number|customer.*service|customer.*care|support|help.*number|talk.*to.*someone|talk.*to.*manager|talk.*to.*staff|manager.*contact|speak.*manager|speak.*someone|speak.*staff|call.*restaurant|restaurant.*number|bistro.*number|kya number|number do|apna number|your.*number|phone.*do|contact.*do|help.*me|koi number|helpline|emergency.*contact|urgent.*contact|call.*now)/.test(t))return'contact';
+
+  // COMPLAINT
+  if(/(complain|complaint|issue|problem|wrong.*order|missing.*item|half.*order|less.*quantity|cold.*food|food.*cold|bad.*experience|not.*satisfied|disappoint|bad quality|overcharge|wait.*long|late.*order|poor.*service|no sauce|raw.*food|undercooked|overcooked|hair.*food|food.*hair|rude|staff.*rude|manager|refund|replace|damaged|stale|not.*fresh|bad|terrible|horrible|worst|pathetic|disgusting|not happy|unhappy|unsatisfied|never.*come|never.*order|waste.*money|rip.*off|cheated|lied|false|incorrect|unacceptable|inappropriate|broken|expired|smell.*bad|smell bad|taste.*bad|bad taste|not.*cooked|burnt|burned|not.*order|wrong.*bill|extra.*charge|charged|short.*order|incomplete.*order|spilled|dirty|unhygienic|hygiene|cockroach|insect|fly.*food|pest|dust|mold|mould|unclean|spoiled|sour|bitter.*bad|not.*what.*order|not as described|portion.*small|small.*portion|tiny.*portion|too.*small|not.*enough|less.*food|food missing|item.*missing|item.*wrong|price.*wrong|bill.*incorrect|charged.*twice|double charge|no receipt|no napkin|cutlery.*dirty|spoon.*dirty|fork.*dirty|plate.*dirty|glass.*dirty|table.*dirty|not cleaned|washroom|bathroom|restroom|toilet issue|ac not working|fan not working|too.*noisy|music.*loud|service.*slow|slow service|waited.*long|ignored|staff.*ignore|not attended|no one came|waited.*forever|order.*late|food.*late|delayed|not on time|changed.*order|substituted.*without|without.*asking|complaint karna|shikayat|shikayat karna|issue hai|problem hai|masla|masla hai|kharab|kharab service|kharab food|ghalat order|ghalat item|kam item|item nahi aya|order nahi aya|khana nahi aya|late aya|bahut late|bahut slow|rude staff|bad staff|manager se baat|manager chahiye|refund chahiye|paise wapas|exchange chahiye|replace karo|theek karo|fix karo|solve karo|resolve karo|sort out|i am angry|i am upset|frustrated|frustrating|disappointed|disappointment|not acceptable|not okay|not ok|very bad|so bad|worst experience|terrible experience|horrible experience|awful|disgusted|unacceptable service|unacceptable food|quality issue|quality problem|food quality|taste issue|taste problem|not tasty|tasteless|no taste|bland|too spicy|too salty|too sweet|undercooked chicken|raw chicken|overcooked|charred|burned food|cold food|lukewarm food|not hot|not fresh|stale food|old food|expired food|bad smell|foul smell|weird taste|strange taste|food not good|not good at all|not worth it|not value for money|waste of money|poor quality|low quality|substandard|below standard|not up to mark|not as expected|not as advertised|wrong item sent|wrong item delivered|different item|not my order|someone else order|mixed up order|order mix up|packaging broken|box broken|spilled in bag|food spilled|leaked|leaking|messy packaging|open packaging|packaging issue|packaging problem|delivery boy rude|delivery person rude|delivery man rude|rider rude|driver rude|delivery late|delivery very late|delivery too late|hours late|missing from order|item left out|forgot to include|forgot item|left out item|order incomplete|partial order|partial delivery)/.test(t))return'complaint';
+
+  // REVIEW
+  if(/(review|rating|rate|feedback|experience|suggest|recommend|opinion|thoughts|how was|share.*experience|leave.*review|write.*review|give.*review|honest.*opinion|want to share|share feedback|public review|google review|positive.*feedback|negative.*feedback|overall.*experience|my.*visit|visited.*today|went.*today|came.*today|dined.*today|had.*food.*today|tried.*today|awesome|amazing|excellent|fantastic|superb|brilliant|outstanding|exceptional|wonderful|delightful|loved|love.*food|enjoyed|great food|great service|good food|really good|very good|pretty good|satisfying|satisfied|happy.*experience|impressed|pleasantly surprised|will.*come.*again|coming.*back|must visit|highly recommend|would recommend|5 star|five star|four star|3 star|three star|2 star|two star|1 star|one star|stars|thumbs up|thumbs down|liked|disliked|not bad|average|okay|ok|decent|mediocre|could be better|needs improvement|review dena|review likhna|feedback dena|experience share|apna experience|mera experience|visit ka review|khane ka review|khana kaisa tha|kaisi service|kaisa tha|bohat acha|bohat accha|bohat tasty|bohat maza|maza aya|enjoyed a lot|bahut maza|bura nahi|theek tha|average tha|improvement chahiye)/.test(t))return'review';
+
+  // THANKS
+  if(/(thank|thanks|thankyou|thank you|shukran|jazakallah|jazak allah|appreciate|great help|perfect|wonderful|brilliant|you.re great|you.re amazing|helpful|very helpful|so helpful|really helpful|shukriya|shukriyya|bohat shukriya|bahut shukriya|khoob shukriya|meherbaan|meherbani|nawazish|kindness|your help|helped me|assist|assisted|good service|excellent service|great bot|great assistant|love this bot|love this service)/.test(t))return'thanks';
+
+  // BYE
+  if(/(bye|goodbye|good bye|later|see you|take care|khuda hafiz|allah hafiz|cya|c ya|see ya|take care|have a good day|have a great day|have a nice day|have a wonderful day|good night|good nite|goodnight|chalta hun|nikalta hun|jaata hun|ab jaata|ab nikalta|talk later|catch you later|will be back|come back later|later then|see you soon|see you next time|tc|ttyl|talk to you later|gtg|got to go|gotta go)/.test(t))return'bye';
+
+  return null;
+}
+
+// ── RENDER HELPERS ──
+function getChat(){return document.getElementById('chat');}
+
+function userMsg(text){
+  const c=getChat();
+  const d=document.createElement('div');d.className='msg-row usr';
+  d.innerHTML=`<div style="display:flex;flex-direction:column;align-items:flex-end;">
+    <div class="bubble usr">${text}</div><div class="msg-time usr">${nt()}</div></div>`;
+  c.appendChild(d);c.scrollTop=99999;
+}
+
+function botMsg(html,extra=''){
+  const c=getChat();
+  const d=document.createElement('div');d.className='msg-row bot';
+  d.innerHTML=`<div class="bot-av">☕</div>
+    <div style="display:flex;flex-direction:column;">
+      <div class="bubble bot">${html}</div>
+      <div class="msg-time">${nt()}</div>${extra}</div>`;
+  c.appendChild(d);c.scrollTop=99999;
+}
+
+function botEl(innerHtml,extra=''){
+  const c=getChat();
+  const d=document.createElement('div');d.className='msg-row bot';
+  d.innerHTML=`<div class="bot-av">☕</div>
+    <div style="display:flex;flex-direction:column;">${innerHtml}${extra}</div>`;
+  c.appendChild(d);c.scrollTop=99999;
+}
+
+function showTyping(){
+  const c=getChat();
+  const d=document.createElement('div');d.className='msg-row bot';d.id='typing';
+  d.innerHTML=`<div class="bot-av">☕</div><div class="bubble bot"><div class="typing-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+  c.appendChild(d);c.scrollTop=99999;
+}
+function rmTyping(){const t=document.getElementById('typing');if(t)t.remove();}
+
+function qr(items){
+  return`<div class="qr-wrap">${items.map(i=>`<button class="qr-btn" onclick="respond('${sc(i)}')">${i}</button>`).join('')}</div>`;
+}
+
+function stripEmoji(s){
+  return s.replace(/[^\x00-\x7F\u00A0-\u024F]/g,'').replace(/\s+/g,' ').trim();
+}
+
+// ── MAIN RESPOND ──
+async function respond(msg){
+  if(!msg.trim())return;
+  userMsg(msg);
+  document.getElementById('inp').value='';
+  const raw=msg.trim().toLowerCase();
+  const t=stripEmoji(raw);
+
+  // Active flow routing
+  if(resState.step){await sleep(600);showTyping();await sleep(750);rmTyping();handleRes(t,msg);return;}
+  if(orderState.step){await sleep(600);showTyping();await sleep(750);rmTyping();handleOrder(t,msg);return;}
+  if(complaintState.step){await sleep(600);showTyping();await sleep(900);rmTyping();handleComplaint(t,msg);return;}
+  if(reviewState.step){await sleep(600);showTyping();await sleep(800);rmTyping();handleReview(t,msg);return;}
+
+  showTyping();await sleep(900);rmTyping();
+
+  // Special internal commands
+  if(t==='queries and reviews'||raw.includes('queries and reviews')){showQueriesHub();return;}
+  if(t==='clear cart'||detect(t)==='clearcart'){
+    cart={};
+    botMsg(`Your cart has been cleared, Sir. 😊 You can browse our menu and start fresh anytime!`,qr(['📋 Menu','⬅️ Main Menu']));return;
+  }
+
+  const kw=detect(t);
+  if(kw==='greet'){showWelcome();return;}
+  if(kw==='menu'){showMenuFull();return;}
+  if(kw&&kw.startsWith('cat_')){showMenuCat(kw.replace('cat_',''));return;}
+  if(kw==='location'){showLocation();return;}
+  if(kw==='hours'){showHours();return;}
+  if(kw==='reservation'){startReservation();return;}
+  if(kw==='cart'){showCart();return;}
+  if(kw==='checkout'){startCheckout();return;}
+  if(kw==='clearcart'){cart={};botMsg(`Cart cleared, Sir! 😊`,qr(['📋 Menu','⬅️ Main Menu']));return;}
+  if(kw==='complaint'){startComplaint();return;}
+  if(kw==='review'){startReview();return;}
+  if(kw==='delivery'){
+    botMsg(`Certainly, Sir! 🚗 <b>Yes, we do deliver!</b><br><br>We deliver through <b>Foodpanda</b> as well as our own in-house delivery service.<br><br>⏱️ Estimated Delivery Time: <b>45–60 minutes</b><br>📍 Delivering across Hyderabad<br><br>To place a direct order, please call:<br>📞 <b>${REST.phone}</b> or <b>${REST.phone2}</b><br><br>Your food will arrive fresh and hot! 🍽️`,qr(['📋 Menu','🛒 Order Now','💳 Payment Methods','⬅️ Main Menu']));return;
+  }
+  if(kw==='delivery_time'){botMsg(`Of course, Sir! ⏱️<br><br>Our standard delivery time is approximately <b>45–60 minutes</b>.<br>During peak hours — especially evenings and weekends — it may take a little longer.<br><br>We always strive to ensure your food reaches you <b>piping hot and perfectly fresh</b>! 🍽️`,qr(['📋 Menu','🛒 Order Now','⬅️ Main Menu']));return;}
+  if(kw==='payment'){botMsg(`Certainly, Sir! Here are all payment methods we accept: 💳<br><br>✅ Cash on Delivery<br>✅ EasyPaisa<br>✅ JazzCash<br>✅ Debit Card<br>✅ Credit Card<br><br>Payment is collected at delivery or at the counter for dine-in. 😊`,qr(['🛒 Order Now','📋 Menu','⬅️ Main Menu']));return;}
+  if(kw==='halal'){botMsg(`Absolutely, Sir! ✅<br><br>We are pleased to confirm that <b>all our food is 100% Halal</b>. Every ingredient and all our meat is sourced exclusively from certified Halal suppliers.<br><br>You can enjoy your meal at Kurtos Bistro with complete peace of mind. 🙏`,qr(['📋 Menu','🛒 Order Now','⬅️ Main Menu']));return;}
+  if(kw==='allergen'){botMsg(`Thank you for asking, Sir. We take dietary requirements very seriously. ⚠️<br><br>• Our menu contains dishes with <b>gluten, dairy, and nuts</b>.<br>• We have <b>vegetarian options</b>: Veggie Burger, Penne Arrabbiata, Mac &amp; Cheese, Garlic Bread, Creamy Mushroom Pasta.<br>• For specific allergy concerns, we strongly recommend calling us so our chef can advise personally:<br><br>📞 <b>${REST.phone}</b>`,qr(['📋 Menu','☎️ Contact Us','⬅️ Main Menu']));return;}
+  if(kw==='wifi'){botMsg(`Certainly, Sir! 📶 <b>Complimentary WiFi</b> is available throughout our restaurant.<br><br>Simply ask any of our staff members upon arrival and they will provide you with the password right away. 😊`,qr(['🪑 Reserve a Table','📍 Location','⬅️ Main Menu']));return;}
+  if(kw==='parking'){botMsg(`Of course, Sir! 🚗<br><br>We have <b>dedicated parking space</b> available outside our restaurant. We recommend arriving a few minutes early during busy evenings and weekends as it can fill up quickly.<br><br>We are conveniently located on <b>Main Auto Bahn Road</b> — very easy to find! 📍`,qr(['📍 Location','🪑 Reserve a Table','⬅️ Main Menu']));return;}
+  if(kw==='seating'){botMsg(`We are pleased to inform you, Sir, that Kurtos Bistro offers both <b>indoor</b> and <b>outdoor</b> seating. 🪑<br><br>🏠 <b>Indoor</b> — cozy, air-conditioned, and comfortable<br>🌿 <b>Outdoor</b> — relaxed, open-air, and aesthetically beautiful<br><br>For large groups or special occasions, we strongly recommend making a reservation in advance, especially for evenings! 😊`,qr(['🪑 Reserve a Table','📍 Location','⬅️ Main Menu']));return;}
+  if(kw==='contact'){botMsg(`Of course, Sir! Here are all our contact details: ☎️<br><br>📞 <b>${REST.phone}</b><br>📞 <b>${REST.phone2}</b><br>📸 Instagram: <b>${REST.instagram}</b><br>📘 Facebook: <b>${REST.facebook}</b><br>🌐 Website: <b>${REST.website}</b><br><br>Our team is available every day from <b>1:00 PM – 12:30 AM</b>. 😊`,qr(['📍 Location','🕐 Opening Hours','⬅️ Main Menu']));return;}
+  if(kw==='catering'){botMsg(`Wonderful, Sir! 🎉 We would be delighted to cater for your special occasion!<br><br>Kurtos Bistro offers professional catering for:<br>💍 Weddings &amp; Valimas<br>🎂 Birthday Celebrations<br>🏢 Corporate Events &amp; Lunches<br>🎓 Family Gatherings &amp; Dawats<br>🎊 All Special Occasions<br><br>Please contact us at least <b>3–5 days in advance</b>:<br>📞 <b>${REST.phone}</b>`,qr(['☎️ Contact Us','📋 Menu','⬅️ Main Menu']));return;}
+  if(kw==='offers'){botMsg(`Great news, Sir! 🎁 Here are our current special offers:<br><br>🔥 <b>Lunch Deal</b> (1–4 PM): Pasta + Drink combo at a special price<br>🔥 <b>Weekend Special</b>: Grill platter deals every Friday &amp; Saturday evening<br>🔥 <b>Foodpanda Exclusive</b>: 15% off on all app orders<br><br>For the latest deals, follow us on Instagram:<br>📸 <b>@kurtosbistro</b> 😊`,qr(['📋 Menu','🛒 Order Now','⬅️ Main Menu']));return;}
+  if(kw==='social'){botMsg(`Certainly, Sir! Here are all our social media pages: 📱<br><br>📸 Instagram: <b>@kurtosbistro</b><br>📘 Facebook: <b>KurtosBistro</b><br>🌐 Website: <b>kurtosbistro.com</b><br><br>We would love for you to follow us! We regularly post new dishes, events, and promotions. 🍽️`,qr(['📋 Menu','🛒 Order Now']));return;}
+  if(kw==='thanks'){botMsg(`It is truly our pleasure, Sir! 😊 Your satisfaction is our greatest priority at Kurtos Bistro.<br><br>Is there anything else I may assist you with today?`,qr(['📋 Menu','🪑 Reserve a Table','🛒 Order Now','⬅️ Main Menu']));return;}
+  if(kw==='bye'){botMsg(`Thank you so much for reaching out to <b>Kurtos Bistro</b>, Sir! 👋<br><br>It was an absolute pleasure assisting you. We hope to welcome you very soon. Come hungry! ☕🍔<br><br>Take care and have a wonderful day! 😊`);return;}
+
+  // Fallback
+  botMsg(`I do apologize, Sir — I didn't quite understand that. But I am here to help! 😊<br><br>Please select an option below or feel free to type your question:`,
+    qr(['📋 Menu','🪑 Reserve a Table','📍 Location','💬 Queries & Reviews']));
+}
+
+// ── WELCOME ──
+function showWelcome(){
+  const c=getChat();
+  const chip=document.createElement('div');chip.className='date-chip';
+  chip.innerHTML=`<span>Today · ${todayFull()}</span>`;
+  c.appendChild(chip);
+  botMsg(`Assalam o Alaikum! 🙏 A very warm welcome to <b>Kurtos Bistro</b> ☕<br><br><i>"${REST.tagline}"</i><br><br>We are truly delighted to have you here, Sir! I am Amna, your dedicated virtual host. I am here to assist you with our menu, table reservations, restaurant information, and any queries or reviews you may have.<br><br>How may I have the pleasure of assisting you today? 😊`);
+  setTimeout(()=>{
+    const d=document.createElement('div');d.className='msg-row bot';
+    d.innerHTML=`<div class="bot-av">☕</div>
+      <div style="display:flex;flex-direction:column;">
+        <div class="bubble bot">Please choose one of the options below, Sir 👇</div>
+        <div class="msg-time">${nt()}</div>
+        <div class="qr-wrap" style="margin-top:6px;">
+          <button class="qr-btn" onclick="respond('Menu')">📋 Menu</button>
+          <button class="qr-btn" onclick="respond('Reserve a Table')">🪑 Reserve a Table</button>
+          <button class="qr-btn" onclick="respond('Location')">📍 Location</button>
+          <button class="qr-btn" onclick="respond('Queries and Reviews')">💬 Queries &amp; Reviews</button>
+        </div>
+      </div>`;
+    c.appendChild(d);c.scrollTop=99999;
+  },500);
+}
+
+// ── QUERIES HUB (FIXED — c is now properly declared) ──
+function showQueriesHub(){
+  const c=getChat();
+  botMsg(`Of course, Sir! Here is our Queries &amp; Reviews section. Please choose what applies to you: 😊`);
+  setTimeout(()=>{
+    const d=document.createElement('div');d.className='msg-row bot';
+    d.innerHTML=`<div class="bot-av">☕</div>
+      <div style="display:flex;flex-direction:column;">
+        <div class="bubble bot">What can I help you with, Sir?</div>
+        <div class="msg-time">${nt()}</div>
+        <div class="qr-wrap" style="margin-top:6px;">
+          <button class="qr-btn" onclick="respond('Complaint')">⚠️ Complaint / Issue</button>
+          <button class="qr-btn" onclick="respond('Review')">⭐ Leave a Review</button>
+          <button class="qr-btn" onclick="respond('Delivery')">🚗 Delivery Info</button>
+          <button class="qr-btn" onclick="respond('Payment')">💳 Payment Methods</button>
+          <button class="qr-btn" onclick="respond('Halal')">✅ Halal Info</button>
+          <button class="qr-btn" onclick="respond('Catering')">🎉 Catering &amp; Events</button>
+          <button class="qr-btn" onclick="respond('Offers')">🎁 Offers &amp; Deals</button>
+          <button class="qr-btn" onclick="respond('Contact')">☎️ Contact Us</button>
+          <button class="qr-btn" onclick="respond('WiFi')">📶 WiFi</button>
+          <button class="qr-btn" onclick="respond('Parking')">🚗 Parking</button>
+          <button class="qr-btn" onclick="respond('Seating')">🪑 Seating Info</button>
+          <button class="qr-btn" onclick="respond('Allergen Info')">⚠️ Allergen / Diet</button>
+        </div>
+      </div>`;
+    c.appendChild(d);c.scrollTop=99999;
+  },400);
+}
+
+// ── MENU ──
+function menuItemRow(item){
+  const key='item_'+item.n.replace(/[^a-zA-Z0-9]/g,'_');
+  if(!qtyTracker[item.n])qtyTracker[item.n]=1;
+  return`<div class="menu-item-row">
+    <span class="menu-item-name">${item.n}</span>
+    <span class="menu-item-price">Rs. ${item.p.toLocaleString()}</span>
+    <div class="qty-ctrl">
+      <button class="qty-btn" onclick="changeQty('${sc(item.n)}','${key}',-1)">−</button>
+      <span class="qty-num" id="${key}">${qtyTracker[item.n]}</span>
+      <button class="qty-btn" onclick="changeQty('${sc(item.n)}','${key}',1)">+</button>
+    </div>
+    <button class="add-btn" onclick="addToCart('${sc(item.n)}',${item.p},'${key}')">Add</button>
+  </div>`;
+}
+
+function changeQty(name,key,delta){
+  if(!qtyTracker[name])qtyTracker[name]=1;
+  qtyTracker[name]=Math.max(1,qtyTracker[name]+delta);
+  // Update ALL instances of this key on the page
+  document.querySelectorAll('#'+key).forEach(el=>el.textContent=qtyTracker[name]);
+}
+
+function showMenuFull(){
+  botMsg(`With pleasure, Sir! Here is our complete menu ☕🍽️<br>Use <b>+/−</b> to set your quantity, then tap <b>Add</b> to add to your order!`);
+  setTimeout(()=>{
+    let body='';
+    Object.entries(MENU).forEach(([cat,items])=>{
+      body+=`<div class="menu-cat-lbl">${cat}</div>`;
+      items.forEach(it=>body+=menuItemRow(it));
+    });
+    const html=`<div class="menu-card">
+      <div class="menu-card-hd"><div class="menu-card-hd-sub">Kurtos Bistro · Hyderabad</div><div class="menu-card-hd-title">🍽️ Full Menu</div></div>
+      <div class="menu-card-body">${body}</div>
+    </div>`;
+    botEl(html, qr(['🛒 View Cart','🛍️ Checkout','⬅️ Main Menu']));
+  },400);
+}
+
+function showMenuCat(cat){
+  const items=MENU[cat];if(!items)return;
+  botMsg(`Of course, Sir! Here is our <b>${cat}</b> section. 😊<br>Use <b>+/−</b> to adjust quantity, then tap <b>Add</b>!`);
+  setTimeout(()=>{
+    let body=`<div class="menu-cat-lbl">${cat}</div>`;
+    items.forEach(it=>body+=menuItemRow(it));
+    const html=`<div class="menu-card">
+      <div class="menu-card-hd"><div class="menu-card-hd-sub">Menu</div><div class="menu-card-hd-title">${cat}</div></div>
+      <div class="menu-card-body">${body}</div>
+    </div>`;
+    botEl(html, qr(['📋 Full Menu','🛒 View Cart','🛍️ Checkout','⬅️ Main Menu']));
+  },400);
+}
+
+function addToCart(name,price,key){
+  const qty=qtyTracker[name]||1;
+  if(cart[name])cart[name]+=qty;else cart[name]=qty;
+  showTyping();
+  setTimeout(()=>{
+    rmTyping();
+    const total=cartTotal();
+    botMsg(`✅ <b>${name}</b> ×${qty} added to your order, Sir!<br><br>🛒 Cart Total: <b>Rs. ${total.toLocaleString()}</b> (${cartCount()} items)<br><br>Would you like to add anything else? 😊`,
+      qr(['➕ Add More Items','🛒 View Cart','🛍️ Checkout']));
+  },600);
+}
+
+// ── CART (FIXED — dedicated keyword, no false match with 'parking') ──
+function showCart(){
+  const keys=Object.keys(cart);
+  if(!keys.length){
+    botMsg(`Sir, your cart is currently empty. 😊 Please browse our menu and add your favourite items first!`,qr(['📋 Menu','⬅️ Main Menu']));
+    return;
+  }
+  const total=cartTotal();
+  let rows=keys.map(n=>`<div class="cart-item-row"><span>${n} ×${cart[n]}</span><span style="color:#c8942a;font-weight:700;">Rs. ${(findItem(n).p*cart[n]).toLocaleString()}</span></div>`).join('');
+  const html=`<div class="cart-card">
+    <div class="cart-hd"><div style="font-size:10px;opacity:.75;">Your Order</div><div style="font-size:14px;font-weight:700;font-family:'Playfair Display',serif;">🛒 Your Cart</div></div>
+    <div class="cart-body">${rows}
+      <div class="cart-total-row"><span>Total</span><span style="color:#c8942a;">Rs. ${total.toLocaleString()}</span></div>
+      <button class="checkout-btn" onclick="respond('Checkout')">Proceed to Checkout →</button>
+    </div>
+  </div>`;
+  botEl(html,qr(['➕ Add More Items','🗑️ Clear Cart','⬅️ Main Menu']));
+}
+
+// ── LOCATION (with real open/closed status) ──
+function showLocation(){
+  botMsg(`Of course, Sir! 📍 Here are the full location details for <b>Kurtos Bistro</b>.<br><br>We have two convenient locations on Auto Bahn Road, Hyderabad. We hope to see you soon! 😊`);
+  setTimeout(()=>{
+    const status=openStatus();
+    const html=`<div class="loc-card">
+      <div class="loc-map-banner">🗺️</div>
+      <div class="loc-body">
+        <div class="loc-row">
+          <div class="loc-pin">📌</div>
+          <div>
+            <div class="loc-name">Branch 1 — Plot No. C-1, Auto Bahn Road</div>
+            <div class="loc-addr">Main Auto Bahn Road, Hyderabad, Sindh 71000</div>
+            ${status}
+          </div>
+        </div>
+        <div class="loc-row">
+          <div class="loc-pin">📌</div>
+          <div>
+            <div class="loc-name">Branch 2 — Shop No. 12, Unique Mall</div>
+            <div class="loc-addr">Auto Bahn Road, Hyderabad, Sindh</div>
+            ${status}
+          </div>
+        </div>
+        <div style="font-size:10px;color:#888;margin-top:6px;">📞 ${REST.phone} &nbsp;·&nbsp; 📞 ${REST.phone2}</div>
+      </div>
+    </div>`;
+    botEl(html, qr(['🕐 Opening Hours','🪑 Reserve a Table','☎️ Contact Us','⬅️ Main Menu']));
+  },400);
+}
+
+// ── HOURS ──
+function showHours(){
+  const today=todayDay();
+  botMsg(`Certainly, Sir! 🕐 Here are our complete opening hours.<br><br>We are open <b>7 days a week</b> for your convenience. You are always welcome! 😊`);
+  setTimeout(()=>{
+    const rows=HOURS_LIST.map(h=>`<div class="hours-row">
+      <span class="hours-day">${h.day}</span>
+      <span class="hours-time">${h.t}${h.day===today?`<span class="today-chip">Today</span>`:''}</span>
+    </div>`).join('');
+    const html=`<div class="hours-card">
+      <div class="hours-hd"><div style="font-size:10px;opacity:.75;">Kurtos Bistro</div><div style="font-size:14px;font-weight:700;font-family:'Playfair Display',serif;">🕐 Opening Hours</div></div>
+      <div class="hours-body">${rows}</div>
+    </div>`;
+    botEl(html, qr(['📍 Location','🪑 Reserve a Table','📋 Menu','⬅️ Main Menu']));
+  },400);
+}
+
+// ── RESERVATION (with back step & phone validation) ──
+function startReservation(){
+  resState={step:'date',date:'',time:'',guests:'',name:'',phone:'',occasion:'',specialReq:''};
+  botMsg(`It would be our absolute pleasure to reserve a table for you, Sir! 🪑<br><br>Allow me to assist you in just a few simple steps. 😊<br><br>First, what <b>date</b> would you like to visit us?`,
+    qr(['Today','Tomorrow','This Weekend','Pick Another Date','❌ Cancel']));
+}
+
+function handleRes(t,msg){
+  const r=resState;
+  if(t==='❌ cancel'||t==='cancel'||t==='❌cancel'){
+    Object.assign(resState,{step:null});
+    botMsg(`No problem at all, Sir! Your reservation has been cancelled. 😊<br><br>Please feel free to reach out anytime — we are always here for you!`,qr(['📋 Menu','📍 Location','🛒 Order Now','⬅️ Main Menu']));return;
+  }
+  if(t==='⬅️ go back'||t==='go back'||t==='back'||t==='back step'||t==='previous'){
+    goBackRes();return;
+  }
+  if(msg.startsWith('RESTIME:')){
+    r.time=msg.replace('RESTIME:','').trim();r.step='guests';
+    botMsg(`Excellent choice, Sir! <b>${r.time}</b> has been noted. ⏰<br><br>How many guests will be joining you?`);
+    setTimeout(()=>{
+      const c=getChat();
+      const d=document.createElement('div');d.className='msg-row bot';
+      d.innerHTML=`<div class="bot-av">☕</div>
+        <div class="guest-grid">${GUEST_OPTS.map(g=>`<button class="guest-btn" onclick="respond('RESGUESTS:${g}')">${g}</button>`).join('')}</div>`;
+      c.appendChild(d);c.scrollTop=99999;
+    },300);return;
+  }
+  if(msg.startsWith('RESGUESTS:')){
+    r.guests=msg.replace('RESGUESTS:','').trim();r.step='name';
+    botMsg(`Wonderful! A table for <b>${r.guests}</b> — noted, Sir! 👥<br><br>Could you please provide your <b>full name</b> for the reservation?`,qr(['⬅️ Go Back','❌ Cancel']));return;
+  }
+  if(r.step==='date'){
+    r.date=msg==='Today'?todayFull():msg==='Tomorrow'?'Tomorrow':msg==='This Weekend'?'This Weekend':msg;
+    r.step='time';
+    botMsg(`Perfect, Sir! <b>${r.date}</b> — that works beautifully. 📅<br><br>What <b>time</b> would you prefer to arrive?`);
+    setTimeout(()=>{
+      const c=getChat();
+      const d=document.createElement('div');d.className='msg-row bot';
+      d.innerHTML=`<div class="bot-av">☕</div>
+        <div class="slot-grid">${TIME_SLOTS.map(s=>`<button class="slot-btn" onclick="respond('RESTIME:${s}')">${s}</button>`).join('')}</div>`;
+      c.appendChild(d);c.scrollTop=99999;
+    },300);return;
+  }
+  if(r.step==='name'){
+    if(!isValidName(msg)){botMsg(`I'm sorry, Sir — please enter a valid name (at least 2 characters including letters). 😊`);return;}
+    r.name=msg;r.step='phone';
+    botMsg(`Thank you so much, <b>${r.name}</b> Sir! 😊<br><br>Could you please share your <b>phone number</b> so we can confirm your booking?`,qr(['⬅️ Go Back','❌ Cancel']));return;
+  }
+  if(r.step==='phone'){
+    if(!isValidPhone(msg)){botMsg(`I'm sorry, Sir — that doesn't look like a valid phone number. Please enter a valid number (e.g. 0331-1234567). 📞`);return;}
+    r.phone=msg;r.step='occasion';
+    botMsg(`Noted, Sir! 📞<br><br>Is this reservation for a <b>special occasion</b>?`,qr(['🎂 Birthday','💍 Anniversary','🏢 Corporate','👨‍👩‍👧 Family Gathering','🎊 Other Celebration','No Special Occasion','⬅️ Go Back']));return;
+  }
+  if(r.step==='occasion'){r.occasion=msg;r.step='specialReq';botMsg(`Lovely, Sir! 🎉<br><br>Do you have any <b>special requests or preferences</b>?<br>e.g. indoor/outdoor seating, dietary needs, decoration, or type <b>"None"</b> if none.`,qr(['Indoor Seating','Outdoor Seating','No Special Requests','⬅️ Go Back']));return;}
+  if(r.step==='specialReq'){
+    r.specialReq=msg;r.step='confirm';
+    const id='RES-'+(++resIdCtr);
+    botMsg(`Thank you, Sir! Please review your complete reservation details below 👇`);
+    setTimeout(()=>{
+      const html=`<div class="res-card">
+        <div class="res-hd"><div style="font-size:10px;opacity:.75;">Kurtos Bistro · Hyderabad</div><div style="font-size:14px;font-weight:700;font-family:'Playfair Display',serif;">🪑 Reservation Summary</div></div>
+        <div class="res-body">
+          <div class="res-row"><span class="res-lbl">📅 Date</span><span class="res-val">${r.date}</span></div>
+          <div class="res-row"><span class="res-lbl">⏰ Time</span><span class="res-val">${r.time}</span></div>
+          <div class="res-row"><span class="res-lbl">👥 Guests</span><span class="res-val">${r.guests} people</span></div>
+          <div class="res-row"><span class="res-lbl">👤 Name</span><span class="res-val">${r.name}</span></div>
+          <div class="res-row"><span class="res-lbl">📞 Phone</span><span class="res-val">${r.phone}</span></div>
+          <div class="res-row"><span class="res-lbl">🎉 Occasion</span><span class="res-val">${r.occasion}</span></div>
+          <div class="res-row"><span class="res-lbl">📝 Special Req.</span><span class="res-val">${r.specialReq}</span></div>
+          <button class="confirm-btn" onclick="respond('RESCONFIRM')">✅ Confirm Reservation</button>
+        </div>
+      </div>`;
+      botEl(html,qr(['❌ Cancel']));
+    },400);return;
+  }
+  if(r.step==='confirm'||t.includes('resconfirm')){
+    const id='RES-'+resIdCtr;
+    Object.assign(resState,{step:null});
+    botMsg(`🎉 <b>Reservation Confirmed, ${r.name} Sir!</b><br><br>📋 Booking Reference: <b>${id}</b><br>📅 Date: ${r.date}<br>⏰ Time: <b>${r.time}</b><br>👥 Guests: ${r.guests}<br>🎉 Occasion: ${r.occasion}<br>📝 Special Requests: ${r.specialReq}<br><br>We look forward to welcoming you, Sir! Please arrive a few minutes early so we can seat you comfortably. ☕🍽️<br><br>To make any changes:<br>📞 <b>${REST.phone}</b> or <b>${REST.phone2}</b>`,
+      qr(['📋 Menu','🛒 Order Food','📍 Location','⬅️ Main Menu']));
+  }
+}
+
+function goBackRes(){
+  const r=resState;
+  const steps=['date','time','guests','name','phone','occasion','specialReq','confirm'];
+  const idx=steps.indexOf(r.step);
+  if(idx<=0){Object.assign(resState,{step:null});botMsg(`No problem, Sir! Reservation cancelled.`,qr(['📋 Menu','⬅️ Main Menu']));return;}
+  r.step=steps[idx-1];
+  botMsg(`Of course, Sir! Let me take you back one step. 😊`);
+  // Re-prompt that step
+  if(r.step==='date'){botMsg(`What <b>date</b> would you like to visit us?`,qr(['Today','Tomorrow','This Weekend','Pick Another Date','❌ Cancel']));}
+  else if(r.step==='time'){botMsg(`What <b>time</b> would you prefer?`);}
+  else if(r.step==='guests'){botMsg(`How many <b>guests</b> will be joining?`);}
+  else if(r.step==='name'){botMsg(`Please enter your <b>full name</b> again:`,qr(['⬅️ Go Back','❌ Cancel']));}
+  else if(r.step==='phone'){botMsg(`Please enter your <b>phone number</b> again:`,qr(['⬅️ Go Back','❌ Cancel']));}
+  else if(r.step==='occasion'){botMsg(`What is the <b>occasion</b>?`,qr(['🎂 Birthday','💍 Anniversary','🏢 Corporate','👨‍👩‍👧 Family Gathering','🎊 Other Celebration','No Special Occasion','⬅️ Go Back']));}
+  else if(r.step==='specialReq'){botMsg(`Any <b>special requests</b>?`,qr(['Indoor Seating','Outdoor Seating','No Special Requests','⬅️ Go Back']));}
+}
+
+// ── CHECKOUT ──
+function startCheckout(){
+  const keys=Object.keys(cart);
+  if(!keys.length){botMsg(`Sir, your cart appears to be empty. Please add some items from our menu first. 😊`,qr(['📋 Menu']));return;}
+  orderState={step:'type',name:'',phone:'',address:'',area:'',landmark:'',payment:'',type:''};
+  botMsg(`Excellent, Sir! Let us get your order confirmed right away. 🍽️<br><br>How would you like to receive your order?`,
+    qr(['🚗 Delivery','🏃 Self Pickup','🍽️ Dine-in','❌ Cancel']));
+}
+
+function handleOrder(t,msg){
+  const o=orderState;
+  if(t==='❌ cancel'||t==='cancel'||t==='❌cancel'){
+    Object.assign(orderState,{step:null});
+    botMsg(`Of course, Sir. Your order has been cancelled. 😊<br><br>Please feel free to start a new order whenever you are ready!`,qr(['📋 Menu','🪑 Reserve a Table','⬅️ Main Menu']));return;
+  }
+  if(t==='⬅️ go back'||t==='go back'||t==='back'){
+    botMsg(`To go back a step, Sir, please say <b>Cancel</b> and we will start fresh. 😊`,qr(['❌ Cancel']));return;
+  }
+  if(o.step==='type'){
+    if(t.includes('delivery')){o.type='Delivery';o.step='name';botMsg(`🚗 <b>Delivery</b> selected! We will have your food delivered straight to your door, Sir.<br><br>Could I please have your <b>full name</b>?`,qr(['❌ Cancel']));}
+    else if(t.includes('pickup')){o.type='Self Pickup';o.step='name';botMsg(`🏃 <b>Self Pickup</b> selected! You can collect your order from either of our branches, Sir.<br><br>May I please have your <b>full name</b>?`,qr(['❌ Cancel']));}
+    else if(t.includes('dine')){o.type='Dine-in';o.step='name';botMsg(`🍽️ <b>Dine-in</b> selected! We will have your order freshly prepared, Sir.<br><br>Could I please have your <b>full name</b>?`,qr(['❌ Cancel']));}
+    else botMsg(`Please choose one of the options below, Sir:`,qr(['🚗 Delivery','🏃 Self Pickup','🍽️ Dine-in','❌ Cancel']));
+    return;
+  }
+  if(o.step==='name'){
+    if(!isValidName(msg)){botMsg(`I'm sorry, Sir — please enter a valid full name. 😊`);return;}
+    o.name=msg;
+    if(o.type==='Delivery'){o.step='phone';botMsg(`Thank you, <b>${o.name}</b> Sir! 😊<br><br>Could you please provide your <b>phone number</b>?`,qr(['❌ Cancel']));}
+    else{o.step='payment';botMsg(`Thank you, <b>${o.name}</b> Sir! 😊<br><br>How would you like to pay?`,qr(['💵 Cash','📱 EasyPaisa','📱 JazzCash','💳 Debit/Credit Card']));}
+    return;
+  }
+  if(o.step==='phone'){
+    if(!isValidPhone(msg)){botMsg(`I'm sorry, Sir — please enter a valid phone number. 📞`);return;}
+    o.phone=msg;o.step='address';
+    botMsg(`Thank you, Sir! 📞<br><br>Could you please share your complete <b>delivery address</b>? (House/flat number, street)`,qr(['❌ Cancel']));return;
+  }
+  if(o.step==='address'){
+    if(msg.trim().length<5){botMsg(`Please provide a more detailed address, Sir. 📍`);return;}
+    o.address=msg;o.step='area';
+    botMsg(`Perfect, Sir! 📍<br><br>Which <b>area / neighbourhood</b> of Hyderabad are you located in?`,qr(['❌ Cancel']));return;
+  }
+  if(o.step==='area'){o.area=msg;o.step='landmark';botMsg(`Noted, Sir! Could you please mention a nearby <b>landmark</b>? (e.g. near a mosque, hospital, school, or any known building)`,qr(['❌ Cancel']));return;}
+  if(o.step==='landmark'){o.landmark=msg;o.step='payment';botMsg(`Thank you, Sir! That will be very helpful. 😊<br><br>How would you like to pay for your order?`,qr(['💵 Cash on Delivery','📱 EasyPaisa','📱 JazzCash','💳 Debit/Credit Card']));return;}
+  if(o.step==='payment'){
+    o.payment=msg;o.step='confirm';
+    const total=cartTotal();
+    const items=Object.keys(cart);
+    botMsg(`Almost done, Sir! Please review your complete order below 👇`);
+    setTimeout(()=>{
+      let rows=items.map(n=>`<div class="cart-item-row"><span>${n} ×${cart[n]}</span><span style="color:#c8942a;font-weight:700;">Rs. ${(findItem(n).p*cart[n]).toLocaleString()}</span></div>`).join('');
+      const html=`<div class="cart-card">
+        <div class="cart-hd"><div style="font-size:10px;opacity:.75;">Order Summary · ${o.type}</div><div style="font-size:14px;font-weight:700;font-family:'Playfair Display',serif;">🛍️ Confirm Your Order</div></div>
+        <div class="cart-body">
+          <div class="cart-item-row"><span>👤 Name</span><span>${o.name}</span></div>
+          ${o.phone?`<div class="cart-item-row"><span>📞 Phone</span><span>${o.phone}</span></div>`:''}
+          ${o.address?`<div class="cart-item-row"><span>📍 Address</span><span style="text-align:right;max-width:130px;font-size:10px;">${o.address}</span></div>`:''}
+          ${o.area?`<div class="cart-item-row"><span>🏘️ Area</span><span>${o.area}</span></div>`:''}
+          ${o.landmark?`<div class="cart-item-row"><span>🏢 Landmark</span><span style="text-align:right;max-width:130px;font-size:10px;">${o.landmark}</span></div>`:''}
+          <div class="cart-item-row"><span>💳 Payment</span><span>${o.payment}</span></div>
+          <div style="height:4px;"></div>
+          ${rows}
+          <div class="cart-total-row"><span>Total</span><span style="color:#c8942a;">Rs. ${total.toLocaleString()}</span></div>
+          <button class="checkout-btn" onclick="respond('CONFIRMORDER')">✅ Place Order</button>
+        </div>
+      </div>`;
+      botEl(html,qr(['❌ Cancel']));
+    },400);return;
+  }
+  if(o.step==='confirm'||t.includes('confirmorder')){
+    const total=cartTotal();const id='ORD-'+(++ordIdCtr);
+    cart={};
+    Object.assign(orderState,{step:null});
+    botMsg(`🎉 <b>Order Placed Successfully, ${o.name} Sir!</b><br><br>📋 Order Reference: <b>${id}</b><br>📦 Order Type: <b>${o.type}</b><br>${o.type==='Delivery'?`📍 Delivery Address: ${o.address}, ${o.area}<br>🏢 Landmark: ${o.landmark}<br>`:''}⏱️ Estimated Time: <b>${o.type==='Delivery'?'45–60 mins':'15–20 mins'}</b><br>💰 Total Amount: <b>Rs. ${total.toLocaleString()}</b><br><br>Your food is now being freshly prepared, Sir! We appreciate your trust in Kurtos Bistro. ☕🍽️<br><br>For order updates:<br>📞 <b>${REST.phone}</b>`,
+      qr(['📋 Order More','🪑 Reserve a Table','⬅️ Main Menu']));
+  }
+}
+
+// ── COMPLAINT ──
+function startComplaint(){
+  complaintState={step:'type',type:'',name:'',phone:'',orderDate:'',orderDetails:''};
+  botMsg(`We are truly sorry to hear that you have experienced an issue, Sir. 😔<br><br>At <b>Kurtos Bistro</b>, every customer's experience is of the utmost importance to us, and we take all concerns very seriously.<br><br>Could you please tell me what type of issue you are facing?`,
+    qr(['🍽️ Wrong / Missing Order','🌡️ Food Quality Issue','⏰ Late / Delayed Order','💰 Billing / Overcharge','👨‍💼 Staff / Service Issue','🚗 Delivery Issue','🧹 Hygiene / Cleanliness','📦 Packaging Issue','🔄 Other Issue']));
+}
+
+function handleComplaint(t,msg){
+  const cp=complaintState;
+  if(t==='❌ cancel'||t==='cancel'){Object.assign(complaintState,{step:null});botMsg(`No problem, Sir. 😊`,qr(['📋 Menu','⬅️ Main Menu']));return;}
+  if(cp.step==='type'){
+    cp.type=msg;cp.step='name';
+    botMsg(`Thank you for letting us know, Sir. I completely understand how frustrating this must be, and I sincerely apologize on behalf of the entire Kurtos Bistro team. 🙏<br><br>So our management team can follow up personally, may I please have your <b>full name</b>?`);return;
+  }
+  if(cp.step==='name'){
+    if(!isValidName(msg)){botMsg(`Please enter a valid name, Sir. 😊`);return;}
+    cp.name=msg;cp.step='phone';
+    botMsg(`Thank you, <b>${cp.name}</b> Sir. 😊<br><br>Could you please provide your <b>contact number</b> so our manager can reach out directly?`);return;
+  }
+  if(cp.step==='phone'){
+    if(!isValidPhone(msg)){botMsg(`Please enter a valid phone number, Sir. 📞`);return;}
+    cp.phone=msg;cp.step='orderDate';
+    botMsg(`Noted, Sir. 📞<br><br>Could you please tell me the <b>date of your visit or order</b>? (e.g. today, yesterday, or the specific date)`);return;
+  }
+  if(cp.step==='orderDate'){cp.orderDate=msg;cp.step='orderDetails';botMsg(`Thank you, Sir. 📅<br><br>Now please provide as much detail as possible about what happened. The more detail you share, the faster our team can resolve this for you.<br><br>Please describe your complete concern below 👇`);return;}
+  if(cp.step==='orderDetails'){
+    cp.orderDetails=msg;cp.step=null;
+    const isMissing=/(missing|half|incomplete|didn.*get|short|less quantity|not.*complete)/.test(t);
+    const isWrong=/(wrong|incorrect|different|not.*what|not.*mine|substituted)/.test(t);
+    const isCold=/(cold|not.*hot|lukewarm|room temp|not.*warm)/.test(t);
+    const isOvercharge=/(overcharge|charged.*more|extra.*charge|wrong.*price|bill.*wrong|double charge)/.test(t);
+    const isStaff=/(rude|staff|service|ignored|waited|slow|not attended)/.test(t);
+    const isHygiene=/(dirty|hygiene|insect|cockroach|fly|pest|hair|mold|unclean|smell)/.test(t);
+    let specificReply='';
+    if(isMissing)specificReply=`Receiving an <b>incomplete order</b> is entirely unacceptable and we sincerely apologize, Sir. Our management will investigate this immediately and arrange a <b>replacement or full refund</b> for the missing items.<br><br>`;
+    else if(isWrong)specificReply=`Receiving the <b>wrong order</b> is completely our fault and we apologize unreservedly, Sir. We will arrange for your <b>correct order to be prepared</b> at no additional charge.<br><br>`;
+    else if(isCold)specificReply=`We are deeply sorry your food arrived <b>cold</b> — this is absolutely not our standard, Sir. Our team will review our packaging and delivery process immediately.<br><br>`;
+    else if(isOvercharge)specificReply=`We sincerely apologize for any <b>billing discrepancy</b>, Sir. Our manager will review your bill immediately and ensure any overcharge is <b>fully refunded</b>.<br><br>`;
+    else if(isStaff)specificReply=`We are truly sorry for the <b>unpleasant experience</b> with our staff, Sir. This does not reflect our values at all. Our management will address this directly and immediately.<br><br>`;
+    else if(isHygiene)specificReply=`We take <b>hygiene and cleanliness</b> extremely seriously, Sir. This will be escalated to our management as the highest priority and thoroughly investigated.<br><br>`;
+    botMsg(`Thank you for taking the time to share this with us, <b>${cp.name} Sir</b>. 🙏<br><br>${specificReply}Your complaint has been <b>officially recorded and forwarded directly to our management team</b>. A representative will personally contact you at <b>${cp.phone}</b> within <b>2–4 hours</b>.<br><br>For urgent matters, please also call us directly:<br>📞 <b>${REST.phone}</b> or <b>${REST.phone2}</b><br><br>We value you greatly and will do everything in our power to make this right. ❤️`,
+      qr(['☎️ Contact Us','📋 Menu','⬅️ Main Menu']));
+    setTimeout(()=>{
+      const html=`<div class="complaint-card">
+        <div class="complaint-hd"><div style="font-size:10px;opacity:.75;">Complaint Received ✅</div><div style="font-size:13px;font-weight:700;">💬 Complaint Details</div></div>
+        <div class="complaint-body">
+          <b>Type:</b> ${cp.type}<br>
+          <b>Name:</b> ${cp.name}<br>
+          <b>Phone:</b> ${cp.phone}<br>
+          <b>Order Date:</b> ${cp.orderDate}<br>
+          <b>Details:</b> "${cp.orderDetails.substring(0,100)}${cp.orderDetails.length>100?'...':''}"<br><br>
+          <b>Status:</b> ✅ Sent to Management<br>
+          <b>Response Time:</b> Within 2–4 hours
+        </div>
+      </div>`;
+      botEl(html);
+    },600);
+  }
+}
+
+// ── REVIEW ──
+function startReview(){
+  reviewState={step:'rating',rating:'',name:'',visitDate:'',reviewText:''};
+  botMsg(`We are truly honoured that you would like to share your experience with us, Sir! ⭐<br><br>Your feedback means the world to us and helps us serve you even better.<br><br>First, how would you <b>rate your overall experience</b> with us?`);
+  setTimeout(()=>{
+    const c=getChat();
+    const d=document.createElement('div');d.className='msg-row bot';
+    d.innerHTML=`<div class="bot-av">☕</div>
+      <div class="star-grid">
+        <button class="star-btn" onclick="respond('RATING:⭐⭐⭐⭐⭐ (5/5 — Excellent)')">⭐⭐⭐⭐⭐</button>
+        <button class="star-btn" onclick="respond('RATING:⭐⭐⭐⭐ (4/5 — Very Good)')">⭐⭐⭐⭐</button>
+        <button class="star-btn" onclick="respond('RATING:⭐⭐⭐ (3/5 — Good)')">⭐⭐⭐</button>
+        <button class="star-btn" onclick="respond('RATING:⭐⭐ (2/5 — Needs Improvement)')">⭐⭐</button>
+        <button class="star-btn" onclick="respond('RATING:⭐ (1/5 — Poor)')">⭐</button>
+      </div>`;
+    c.appendChild(d);c.scrollTop=99999;
+  },400);
+}
+
+function handleReview(t,msg){
+  const rv=reviewState;
+  if(t==='❌ cancel'||t==='cancel'){Object.assign(reviewState,{step:null});botMsg(`No problem, Sir. 😊`,qr(['📋 Menu','⬅️ Main Menu']));return;}
+  if(rv.step==='rating'||msg.startsWith('RATING:')){
+    rv.rating=msg.replace('RATING:','').trim();rv.step='name';
+    botMsg(`Thank you for your rating, Sir! 😊<br><br>May I please have your <b>full name</b> to record your review?`);return;
+  }
+  if(rv.step==='name'){
+    if(!isValidName(msg)){botMsg(`Please enter a valid name, Sir. 😊`);return;}
+    rv.name=msg;rv.step='visitDate';
+    botMsg(`Lovely, <b>${rv.name}</b> Sir! 😊<br><br>When did you visit or order from us? (e.g. today, yesterday, or the date)`);return;
+  }
+  if(rv.step==='visitDate'){rv.visitDate=msg;rv.step='reviewText';botMsg(`Thank you, Sir! 📅<br><br>We would love to hear your <b>detailed feedback</b>. Please tell us everything — what you enjoyed, what could be improved, your favourite dish, your experience with our staff — anything at all! 👇`);return;}
+  if(rv.step==='reviewText'){
+    rv.reviewText=msg;rv.step=null;
+    const isPositive=/(great|amazing|excellent|awesome|wonderful|loved|fantastic|superb|brilliant|outstanding|exceptional|best|perfect|delicious|highly recommend|will.*come.*again|coming.*back|must try|impressed|5 star|five star)/.test(t);
+    const isNegative=/(disappoint|not good|could be better|average|okay|ok|mediocre|needs improvement|not satisfied|bad|poor|terrible|horrible|not happy)/.test(t);
+    let thankReply='';
+    if(isPositive)thankReply=`We are absolutely overjoyed to hear such wonderful words, Sir! Your kind review truly motivates our entire team to keep striving for excellence. 🌟<br><br>`;
+    else if(isNegative)thankReply=`Thank you for your honest feedback, Sir. We take all areas of improvement very seriously and this has been noted to help us do better. We sincerely hope to exceed your expectations on your next visit. 🙏<br><br>`;
+    else thankReply=`We sincerely appreciate you taking the time to share your experience with us, Sir. 😊<br><br>`;
+    botMsg(`${thankReply}Your review has been <b>officially recorded</b> and shared with our team, <b>${rv.name} Sir</b>. ✅<br><br>We truly value every piece of feedback as it helps us grow and serve you better.<br><br>We hope to welcome you back to Kurtos Bistro very soon! ☕🍽️`,
+      qr(['📋 Menu','🪑 Reserve a Table','⬅️ Main Menu']));
+    setTimeout(()=>{
+      const html=`<div class="review-card">
+        <div class="review-hd"><div style="font-size:10px;opacity:.75;">Review Received ✅</div><div style="font-size:13px;font-weight:700;">⭐ Your Review</div></div>
+        <div class="review-body">
+          <div class="stars">${rv.rating}</div>
+          <b>Name:</b> ${rv.name}<br>
+          <b>Visit Date:</b> ${rv.visitDate}<br>
+          <b>Review:</b> "${rv.reviewText.substring(0,120)}${rv.reviewText.length>120?'...':''}"<br><br>
+          <b>Status:</b> ✅ Recorded &amp; Shared with Team
+        </div>
+      </div>`;
+      botEl(html);
+    },600);
+  }
+}
+
+// ── SEND ──
+function send(){
+  const inp=document.getElementById('inp');
+  const v=inp.value.trim();
+  if(!v)return;
+  respond(v);
+}
+
+// ── INIT ──
+window.onload=function(){setTimeout(()=>showWelcome(),500);};
+</script>
+</body>
+</html>
